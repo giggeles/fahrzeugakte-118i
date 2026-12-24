@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Tonprobe</title>
+<script type="module">
+// Rechnet eine ganze Fahrt schneller als Echtzeit durch und legt die Abtastwerte in window.ton ab.
+import { Klang } from '../app/js/klang.js'; import { Motor } from '../app/js/motor.js';
+const sr = 44100, dauer = 20, ac = new OfflineAudioContext(1, sr * dauer, sr), k = new Klang(ac), spur = [];
+const m = new Motor({ ersterStartScheitert: () => true, melde: e => { if (e === 'anlasser') k.anlasser(); if (e === 'schalten') k.schlag(240, 0.22, 0.05); if (e === 'gestorben') k.gong(); } });
+const plan = [[0.2, () => m.starten()], [3, () => m.starten()], [6, () => { m.gas = 1; }], [16, () => { m.gas = 0; }], [17, () => { m.bremse = 0.8; }]];
+const dt = 1 / 60;
+for (let t = dt; t < dauer - 0.05; t += dt) ac.suspend(t).then(() => { while (plan.length && plan[0][0] <= t) plan.shift()[1](); m.schritt(dt); k.setze(m); spur.push([t, m.rpm, m.kmh, m.gang, m.last]); ac.resume(); });
+const b = await ac.startRendering(); window.spur = spur; const y = b.getChannelData(0), q = new Int16Array(y.length); let max = 0; for (let i = 0; i < y.length; i++) { max = Math.max(max, Math.abs(y[i])); q[i] = Math.max(-1, Math.min(1, y[i])) * 32767; }
+window.max = max; let s = ''; const u8 = new Uint8Array(q.buffer); for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode(...u8.subarray(i, i + 32768)); window.ton = btoa(s); document.title = 'fertig';
+</script>

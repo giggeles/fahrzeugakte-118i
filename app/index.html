@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Fahrzeugakte 118i</title>
+<meta name="claude:search" content="Digitale Fahrzeugakte für einen schwarzen BMW 118i mit drehbarem 3D-Modell, offenen Mängeln am durchsichtigen Auto, Logbuch und Gewährleistungsfrist. Im Fahrmodus lässt sich der Motor starten und das Auto mit Pedalen, Gangschaltung, Rundinstrumenten und berechnetem Motorklang durch einen Lichttunnel fahren. Weiß oder schwarz mit den drei M-Streifen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="118i">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="bilder/symbol-192.png">
+<link rel="apple-touch-icon" href="bilder/symbol-192.png">
+<link rel="stylesheet" href="css/akte.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body data-seite="auto">
+<div id="buehne">
+  <canvas id="leinwand" tabindex="0" aria-label="3D-Modell des schwarzen BMW 118i. Mit den Pfeiltasten drehen."></canvas>
+  <div id="marken"></div>
+  <div id="laden"><p>Modell wird geladen</p><div><i></i><i></i><i></i></div></div>
+  <button id="zurueck" class="klein" hidden>Ganzes Auto</button>
+</div>
+
+<nav id="reiter" aria-label="Bereiche">
+  <a href="#auto"><svg viewBox="0 0 24 24"><path d="M3 15.5v-2.8l2-1.2 3-4h6.6l3.9 4 2.5 1v3M3 15.5h2.2m4.6 0h5.4m4.6 0H21M5.2 15.5a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 0 0-4.6 0Zm10 0a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 0 0-4.6 0Z"/></svg>Auto</a>
+  <a href="#fahren"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Zm0-7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-8.8-2.6 6.8.4m4 0 6.8-.4M12 14v7"/></svg>Fahren</a>
+  <a href="#punkte"><svg viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19L12 3.5Zm0 6v5m0 2.6v.2"/></svg>Punkte</a>
+  <a href="#logbuch"><svg viewBox="0 0 24 24"><path d="M5 3.5h14v17H5zM8.5 8h7m-7 4h7m-7 4h4"/></svg>Logbuch</a>
+</nav>
+
+<main>
+  <p id="meldung" class="fehler" role="status"></p>
+
+  <section id="s-auto">
+    <h1>118i</h1>
+    <p id="unter">BMW E87, Baujahr 2011</p>
+    <div class="zahlen">
+      <div><b id="km">–</b><span>Kilometer</span></div>
+      <div><b id="tage">–</b><span id="tageText">Tage Gewährleistung</span></div>
+    </div>
+    <div id="frist" aria-hidden="true"></div>
+    <div class="reihe"><a class="knopf haupt" href="#fahren">Fahren</a><button id="neuEintrag1">Eintrag hinzufügen</button></div>
+    <h2 id="naechstesT">Als Nächstes</h2>
+    <ul id="naechstes"></ul>
+    <h2>Fahrzeugdaten</h2>
+    <dl id="daten"></dl>
+    <div class="reihe"><button id="autoAendern">Daten bearbeiten</button><button id="sichern">Daten sichern</button></div>
+    <h2>Gewährleistung nutzen</h2>
+    <p>Im ersten Jahr nach der Übergabe wird vermutet, dass ein Mangel schon beim Kauf da war (<a href="https://dejure.org/gesetze/BGB/477.html">§ 477 BGB</a>). Der Händler muss zuerst selbst nachbessern dürfen, also vorher nichts auf eigene Rechnung reparieren lassen. Normaler Verschleiß ist ausgenommen, darüber kann es beim NOx-Sensor Streit geben.</p>
+    <p id="ort" class="leise"></p>
+  </section>
+
+  <section id="s-punkte">
+    <div class="kopf"><h1>Offene Punkte</h1><button id="neuPunkt" class="haupt" aria-label="Punkt hinzufügen">Neu</button></div>
+    <div id="punkte"></div>
+  </section>
+
+  <section id="s-logbuch">
+    <div class="kopf"><h1>Logbuch</h1><button id="neuEintrag2" class="haupt" aria-label="Eintrag hinzufügen">Neu</button></div>
+    <div class="suche"><input id="suche" type="search" placeholder="Suchen, z. B. 2AF4" aria-label="Logbuch durchsuchen"><select id="art" aria-label="Nach Art filtern"></select></div>
+    <p id="summe" class="leise"></p>
+    <ol id="logbuch"></ol>
+  </section>
+</main>
+
+<div id="cockpit" hidden>
+  <div id="oben">
+    <button id="ende" class="glas">Beenden</button>
+    <div id="sprint" role="status"></div>
+    <div class="rechts">
+      <button id="kamera" class="glas">Verfolger</button>
+      <button id="ton" class="glas" aria-pressed="true">Ton an</button>
+    </div>
+  </div>
+  <p id="funk" role="status"></p>
+  <div id="pult">
+    <div id="links">
+      <button id="zuendung" aria-label="Motor starten"><span>START</span><small>ENGINE</small><span>STOP</span></button>
+      <div id="wahl" role="group" aria-label="Schaltung"><button id="schaltAuto" aria-pressed="true">Auto</button><button id="schaltHand" aria-pressed="false">Manuell</button></div>
+    </div>
+    <div id="uhren">
+      <svg id="tacho" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+      <div id="mitte" aria-hidden="true"><div id="blitz"><i></i><i></i><i></i></div><b id="gang">N</b><span id="dsc">DSC</span></div>
+      <svg id="dreh" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+    </div>
+    <div id="pedale">
+      <div id="wippe"><button id="runter" aria-label="Runterschalten">−</button><button id="hoch" aria-label="Hochschalten">+</button></div>
+      <button id="bremse" class="pedal"><i></i><span>Bremse</span></button>
+      <button id="gas" class="pedal"><i></i><span>Gas</span></button>
+    </div>
+  </div>
+</div>
+
+<dialog id="dialog"><form id="formular"><h2 id="fTitel"></h2><div id="fFelder"></div><p class="fehler" id="fFehler" role="alert"></p><div class="reihe"><button class="haupt" type="submit" id="fOk">Speichern</button><button type="button" id="fAb">Abbrechen</button><button type="button" id="fWeg" class="weg">Löschen</button></div></form></dialog>
+<dialog id="sicherung"><h2>Daten sichern</h2><p>Dieser Text enthält deine ganze Akte. Kopier ihn weg oder füg eine frühere Sicherung ein.</p><textarea id="siText" spellcheck="false" aria-label="Sicherung als Text"></textarea><p class="fehler" id="siFehler" role="alert"></p><div class="reihe"><button class="haupt" id="siKopie">Kopieren</button><button id="siDatei">Als Datei speichern</button><button id="siLesen">Text einspielen</button><button id="siZu">Schließen</button></div></dialog>
+<div id="hinweis" role="status" hidden><span id="hText"></span><button id="hZurueck">Rückgängig</button></div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
