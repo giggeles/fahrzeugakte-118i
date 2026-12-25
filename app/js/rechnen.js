@@ -24,15 +24,22 @@ export function ergaenze({ liters, price, total }) {
   return { liters, price, total };
 }
 
-/** Tankungen nach km geordnet, mit Verbrauch von voll zu voll. Teilfüllungen zählen zur nächsten vollen. */
+/** Nach km geordnet. Tankungen ohne km-Stand (aus einer CSV) kommen nach ihrem Datum dazwischen. */
+function geordnet(fuel) {
+  const nachTag = (a, b) => (a.date || '').localeCompare(b.date || ''), alle = [...(fuel || [])].map(f => ({ ...f, ...ergaenze(f) }));
+  const L = alle.filter(f => f.km).sort((a, b) => a.km - b.km || nachTag(a, b));
+  for (const f of alle.filter(f => !f.km).sort(nachTag)) { const i = L.findIndex(x => (x.date || '') > (f.date || '')); L.splice(i < 0 ? L.length : i, 0, f); }
+  return L;
+}
+/** Tankungen in Reihenfolge, mit Verbrauch von voll zu voll. Teilfüllungen und Tankungen ohne km-Stand zählen zur nächsten vollen. */
 export function tankungen(fuel) {
-  const L = [...(fuel || [])].map(f => ({ ...f, ...ergaenze(f) })).sort((a, b) => (a.km || 0) - (b.km || 0) || (a.date || '').localeCompare(b.date || ''));
+  const L = geordnet(fuel);
   let start = null, liter = 0, geld = 0, vorher = null;
   for (const f of L) {
     f.strecke = vorher && f.km > vorher ? f.km - vorher : null; if (f.km) vorher = f.km;
-    if (f.full === VOLL[2]) start = null;
+    if (f.full === VOLL[2] || f.davor || !f.liters) start = null;   // ohne Literangabe ist die Menge bis hier unbekannt
     liter += f.liters || 0; geld += f.total || 0;
-    if (f.full === VOLL[1]) continue;
+    if (f.full === VOLL[1] || !f.liters) continue;
     if (start && f.km > start) { f.weg = f.km - start; f.menge = liter; f.geld = geld; f.verbrauch = liter / f.weg * 100; }
     if (f.km) { start = f.km; liter = 0; geld = 0; }
   }
@@ -40,8 +47,8 @@ export function tankungen(fuel) {
 }
 export function tankBilanz(fuel) {
   const L = tankungen(fuel), V = L.filter(f => f.verbrauch), weg = V.reduce((a, f) => a + f.weg, 0), menge = V.reduce((a, f) => a + f.menge, 0), geld = V.reduce((a, f) => a + f.geld, 0);
-  const liter = L.reduce((a, f) => a + (f.liters || 0), 0), summe = L.reduce((a, f) => a + (f.total || 0), 0);
-  return { L, anzahl: L.length, liter, summe, preis: liter ? summe / liter : null, schnitt: weg ? menge / weg * 100 : null, letzter: V.at(-1)?.verbrauch ?? null, je100: weg ? geld / weg * 100 : null };
+  const liter = L.reduce((a, f) => a + (f.liters || 0), 0), summe = L.reduce((a, f) => a + (f.total || 0), 0), M = L.filter(f => f.liters && f.total);
+  return { L, anzahl: L.length, liter, summe, preis: M.length ? M.reduce((a, f) => a + f.total, 0) / M.reduce((a, f) => a + f.liters, 0) : null, schnitt: weg ? menge / weg * 100 : null, letzter: V.at(-1)?.verbrauch ?? null, je100: weg ? geld / weg * 100 : null };
 }
 
 // ---------- Kosten ----------

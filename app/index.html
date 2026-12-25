@@ -64,6 +64,7 @@
     <div id="tankWahl" class="umschalter" role="group" aria-label="Kurve" hidden><button data-kurve="verbrauch">Verbrauch</button><button data-kurve="preis">Literpreis</button></div>
     <div id="tankKurve" hidden></div>
     <div id="tankLeer"></div>
+    <p class="csvreihe"><button id="csvAuf" class="klein">Aus CSV importieren</button></p>
     <ol id="tankListe" class="liste"></ol>
   </section>
 
@@ -150,6 +151,10 @@
 
 <dialog id="dialog"><form id="formular"><h2 id="fTitel"></h2><div id="fFelder"></div><p id="fHilfe" class="leise" role="status"></p><p class="fehler" id="fFehler" role="alert"></p><div class="reihe"><button class="haupt" type="submit" id="fOk">Speichern</button><button type="button" id="fAb">Abbrechen</button><button type="button" id="fWeg" class="weg">Löschen</button></div></form></dialog>
 <dialog id="sicherung"><h2>Daten sichern</h2><p>Dieser Text enthält deine ganze Akte. Kopier ihn weg oder füg eine frühere Sicherung ein.</p><textarea id="siText" spellcheck="false" aria-label="Sicherung als Text"></textarea><p class="fehler" id="siFehler" role="alert"></p><div class="reihe"><button class="haupt" id="siKopie">Kopieren</button><button id="siDatei">Als Datei speichern</button><button id="siLesen">Text einspielen</button><button id="siZu">Schließen</button></div></dialog>
+<dialog id="csvDialog"><h2>Tankausgaben importieren</h2>
+  <div id="csvStart"><p>Wähl eine CSV-Datei, zum Beispiel aus Excel, Numbers oder einer Tank-App. Vor dem Speichern siehst du, was übernommen wird.</p><input type="file" id="csvDatei" hidden><button class="haupt" id="csvWahl">Datei auswählen</button><label class="csvfeld">Oder den Inhalt hier einfügen<textarea id="csvFeld" spellcheck="false"></textarea></label></div>
+  <div id="csvPlan" hidden><label id="csvVollFeld" class="csvfeld">Immer vollgetankt?<select id="csvVoll"><option value="ja">Ja, meistens</option><option value="nein">Nein, oft nur teilweise</option></select></label><p id="csvText" role="status"></p><ul id="csvListe"></ul><details id="csvMehr"><summary>Spalten zuordnen</summary><p class="leise">So wurden die Spalten erkannt. Stimmt eine nicht, wähl eine andere.</p><div id="csvSpalten" class="felder"></div></details></div>
+  <p class="fehler" id="csvFehler" role="alert"></p><div class="reihe"><button class="haupt" id="csvOk" disabled>Importieren</button><button id="csvZu">Abbrechen</button></div></dialog>
 <dialog id="mappeDialog"><h2>Mängelliste für den Händler</h2><p class="leise">Enthält offene Mängel, Fehlercodes und den Verlauf. Deine eigenen Einschätzungen stehen nicht drin.</p><pre id="mappeText" tabindex="0"></pre><p class="fehler" id="mappeFehler" role="alert"></p><div class="reihe"><button class="haupt" id="mappePdf">Als PDF speichern</button><button id="mappeKopie">Text kopieren</button><button id="mappeZu">Schließen</button></div></dialog>
 <div id="hinweis" role="status" hidden><span id="hText"></span><button id="hZurueck">Rückgängig</button></div>
 <script type="module" src="js/app.js"></script>

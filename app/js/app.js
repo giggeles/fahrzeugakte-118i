@@ -3,6 +3,7 @@ import { Halle, PUNKTE } from './halle.js';
 import { Cockpit } from './cockpit.js';
 import { oeffne, pruefe, SAMMLUNGEN } from './daten.js';
 import { ARTEN, VOLL, SUCHE, suchwort, ausLink, zahl, ergaenze, tankBilanz, kosten, kmStand, naechster, tageBis, codes } from './rechnen.js';
+import { FELDER, alsText as csvText, erkenne, tankungenAus } from './csv.js';
 import * as Seiten from './seiten.js';
 import { zeilen, alsText, alsPdf } from './mappe.js';
 
@@ -116,6 +117,7 @@ function oeffneForm(art, id, werte, danach) {
   const start = { ...(letzte ? { sort: letzte.sort } : {}), ...(['entries', 'fuel'].includes(art) && !id ? { date: heute(), ...(art === 'entries' ? { type: 'Reparatur' } : {}) } : {}), ...o, ...werte };
   for (const [k, , t] of F.f) if (start[k] != null) $('f-' + k).value = werte?.roh ? start[k] : alsFeld(start[k], t);
   if (art === 'fuel') { const km = kmStand(S.entries, S.fuel); if (km) $('f-km').placeholder = 'zuletzt ' + km.toLocaleString('de-DE'); }
+  if (art === 'fuel' && luecke(o)) for (const k of ['km', 'liters']) $('f-' + k).required = false;
   hilfe(); if (!$('dialog').open) $('dialog').showModal(); $('dialog').scrollTop = 0;
 }
 const lies = () => Object.fromEntries(FORM[offen.art].f.map(([k, , t]) => { const v = $('f-' + k).value.trim(); return [k, ZAHL.includes(t) ? zahl(v, t) : v]; }));
@@ -129,10 +131,12 @@ function hilfe() {
   $('fHilfe').textContent = t.trim();
 }
 $('formular').addEventListener('input', e => { if (e.target.id === 'f-url') { const l = ausLink(e.target.value); if (l && !$('f-title').value) $('f-title').value = l.titel; } hilfe(); });
+// Importierte Tankungen dürfen auch ohne km-Stand oder Liter bleiben
+const luecke = o => o.csv && (!o.km || !o.liters);
 /** Was am Formular nicht stimmt, als Satz. Leer heißt: speichern. */
 function mangel(art, d) {
   const F = FORM[art].f.find(([k]) => Number.isNaN(d[k])); if (F) return `Bei „${F[1]}“ bitte nur eine Zahl eintragen.`;
-  if (art === 'fuel') { if (!(d.liters > 0) || !(d.km > 0)) return 'Kilometerstand und Liter müssen größer als null sein.'; if (!d.price && !d.total) return 'Trag den Literpreis oder den Gesamtpreis ein.'; const p = ergaenze(d).price; if (p > 5 || p < 0.5) return `Das wären ${p.toLocaleString('de-DE', { maximumFractionDigits: 3 })} € pro Liter. Bitte prüf Liter und Preis.`; }
+  if (art === 'fuel' && !luecke(offen.alt)) { if (!(d.liters > 0) || !(d.km > 0)) return 'Kilometerstand und Liter müssen größer als null sein.'; if (!d.price && !d.total) return 'Trag den Literpreis oder den Gesamtpreis ein.'; const p = ergaenze(d).price; if (p > 5 || p < 0.5) return `Das wären ${p.toLocaleString('de-DE', { maximumFractionDigits: 3 })} € pro Liter. Bitte prüf Liter und Preis.`; }
   if (art === 'wishes' && d.url && !ausLink(d.url)) return 'Der Link sieht nicht richtig aus. Kopier ihn am besten direkt aus dem Browser.';
   return '';
 }
@@ -147,7 +151,7 @@ $('formular').addEventListener('submit', async ev => {
 });
 $('fAb').onclick = () => $('dialog').close(); $('dialog').addEventListener('close', () => { offen = null; });
 $('fWeg').onclick = async () => { const o = offen; try { await db.loesche(o.art + '/' + o.id); $('dialog').close(); rueck = o; sage('Gelöscht.', true); } catch { $('fFehler').textContent = FEHLER; } };
-$('hZurueck').onclick = async () => { try { await setze(rueck.art, rueck.id, ohneId(rueck.alt)); $('hinweis').hidden = true; } catch { sage(FEHLER); } };
+$('hZurueck').onclick = async () => { try { if (rueck.tun) await rueck.tun(); else await setze(rueck.art, rueck.id, ohneId(rueck.alt)); $('hinweis').hidden = true; } catch { sage(FEHLER); } };
 $('neuEintrag1').onclick = $('neuEintrag2').onclick = () => oeffneForm('entries'); $('neuPunkt').onclick = () => oeffneForm('issues'); $('autoAendern').onclick = () => oeffneForm('car');
 $('suche').oninput = $('art').onchange = zeichne;
 document.addEventListener('click', e => {
@@ -161,6 +165,39 @@ document.addEventListener('click', e => {
   else { const a = live().filter(i => teilVon(i) === d.teil), k = a.findIndex(i => i.id === wahl); wahl = a[(k + 1) % a.length].id; if (seite !== 'punkte') location.hash = '#punkte'; else punkte(); setTimeout(() => $('p-' + wahl)?.scrollIntoView({ behavior: ruhig.matches ? 'auto' : 'smooth', block: 'center' }), 60); }
 });
 $('punkte').addEventListener('change', async e => { const id = e.target.dataset.stand, i = S.issues?.find(x => x.id === id); if (!i) return; try { await setze('issues', id, { ...ohneId(i), status: e.target.value }); } catch { $('meldung').textContent = FEHLER; zeichne(); } });
+
+// ---------- Tankausgaben aus CSV ----------
+let csv = null;
+const csvZeilen = () => tankungenAus(csv, S.fuel, { immerVoll: $('csvVoll').value === 'ja', heute: heute() });
+function csvLies(text) {
+  $('csvFehler').textContent = ''; const c = erkenne(text);
+  if (!c.daten.length || c.kopf.length < 2) { $('csvFehler').textContent = 'Darin sind keine Tabellenspalten zu erkennen. Ist das die richtige Datei?'; return; }
+  csv = c; $('csvStart').hidden = true; $('csvPlan').hidden = false;
+  $('csvSpalten').innerHTML = FELDER.map(([f, n]) => `<label class="halb">${n}<select data-feld="${f}"><option value="">Nicht vorhanden</option>${c.kopf.map((k, i) => `<option value="${i}"${c.spalten[f] === i ? ' selected' : ''}>${esc(k)}</option>`).join('')}</select></label>`).join('');
+  $('csvMehr').open = c.spalten.date == null || c.spalten.total == null && c.spalten.price == null; csvZeige(); $('csvDialog').scrollTop = 0;
+}
+function csvZeige() {
+  csv.zeilen = csvZeilen(); const n = a => csv.zeilen.filter(z => z.art === a).length, zahlen = [[n('pruefen'), 'zu prüfen'], [n('doppelt'), 'schon im Tankbuch'], [n('fehler'), 'nicht lesbar']].filter(([k]) => k).map(([k, t]) => `${k} ${t}`);
+  $('csvVollFeld').hidden = csv.spalten.full != null;
+  $('csvText').textContent = `${csv.zeilen.length} Zeilen gelesen${zahlen.length ? ', davon ' + zahlen.join(', ') : ''}.` + (csv.spalten.date == null ? ' Wähl unten die Spalte mit dem Datum aus.' : csv.spalten.km == null || csv.spalten.liters == null ? ' Ohne Kilometerstand und Liter zählen die Tankungen nur bei den Kosten mit, nicht beim Verbrauch.' : '');
+  $('csvListe').innerHTML = [...csv.zeilen].sort((a, b) => b.d.date.localeCompare(a.d.date) || (b.d.km || 0) - (a.d.km || 0)).map(({ nr, d, art, grund }) => `<li class="${art}"><label><input type="checkbox" data-nr="${nr}" ${art === 'neu' ? 'checked' : ''} ${art === 'fehler' ? 'disabled' : ''}><span><b>${dt(d.date) || 'Zeile ' + (nr + 1)}</b> ${esc([d.liters && d.liters.toLocaleString('de-DE') + ' l', d.total && eur(d.total), d.km && d.km.toLocaleString('de-DE') + ' km', d.station].filter(Boolean).join(', ') || csv.daten[nr].filter(Boolean).join(', ').slice(0, 80))}${grund ? `<small>${esc(grund)}</small>` : ''}</span></label></li>`).join('');
+  csvKnopf();
+}
+const csvGewaehlt = () => [...$('csvListe').querySelectorAll('input:checked')].map(i => csv.zeilen[+i.dataset.nr].d);
+function csvKnopf() { const n = csvGewaehlt().length; $('csvOk').disabled = !n; $('csvOk').textContent = n === 1 ? '1 Tankung importieren' : `${n} Tankungen importieren`; }
+$('csvAuf').onclick = () => { if (!db || !S.fuel) { sage('Die Akte lädt noch. Versuch es gleich noch einmal.'); return; } csv = null; $('csvStart').hidden = false; $('csvPlan').hidden = true; $('csvFeld').value = $('csvDatei').value = $('csvFehler').textContent = ''; $('csvDialog').showModal(); };
+$('csvZu').onclick = () => $('csvDialog').close(); $('csvWahl').onclick = () => $('csvDatei').click();
+$('csvDatei').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { csvLies(csvText(new Uint8Array(await f.arrayBuffer()))); } catch (x) { $('csvFehler').textContent = /CSV/.test(x.message) ? x.message : 'Die Datei lässt sich nicht lesen.'; } e.target.value = ''; };
+$('csvFeld').oninput = e => { if (e.target.value.includes('\n')) csvLies(e.target.value); };
+$('csvSpalten').onchange = e => { const f = e.target.dataset.feld, v = e.target.value; if (v === '') delete csv.spalten[f]; else csv.spalten[f] = +v; csvZeige(); };
+$('csvVoll').onchange = csvZeige; $('csvListe').onchange = csvKnopf;
+$('csvOk').onclick = async () => {
+  const D = csvGewaehlt(), ids = [], at = Date.now(); $('csvOk').disabled = true;
+  try {
+    for (const d of D) { const id = crypto.randomUUID(); await setze('fuel', id, { ...d, csv: 1, at }); ids.push(id); $('csvOk').textContent = `${ids.length} von ${D.length}`; }
+    $('csvDialog').close(); rueck = { tun: async () => { for (const id of ids) await db.loesche('fuel/' + id); } }; sage(ids.length === 1 ? '1 Tankung importiert.' : `${ids.length} Tankungen importiert.`, true);
+  } catch { csvZeige(); $('csvFehler').textContent = `Nach ${ids.length} von ${D.length} Tankungen abgebrochen. Tippe noch einmal auf Importieren, schon gespeicherte werden übersprungen.`; }
+};
 
 // ---------- Sicherung ----------
 $('sichern').onclick = () => { const a = { 'car/main': S.car || {} }; for (const k of SAMMLUNGEN) for (const x of S[k] || []) a[k + '/' + x.id] = ohneId(x); $('siText').value = JSON.stringify(a, null, 1); $('siFehler').textContent = ''; $('siDatei').hidden = !speichern; $('sicherung').showModal(); };

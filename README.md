@@ -3,7 +3,7 @@
 Auto-App für einen BMW 118i (E87, N43), alles an einem Ort:
 
 - **Auto**: drehbares 3D-Modell, offene Punkte direkt am durchsichtigen Auto, Fahrmodus mit Motorphysik und Ton
-- **Tanken**: Tankbuch mit Verbrauch, Literpreis und Kosten je 100 km
+- **Tanken**: Tankbuch mit Verbrauch, Literpreis und Kosten je 100 km, Import früherer Tankausgaben aus CSV
 - **Kosten**: Werkstatt, Umbau, Teile und Sprit gebündelt nach Art und Jahr
 - **Wünsche**: Wunschzettel mit Artikel-Links und Suche bei eBay, Kleinanzeigen, Autodoc und Google Shopping
 - **Akte**: offene Punkte, Logbuch, Fehlerspeicher im Verlauf, Termine und eine Mängelliste für den Händler als PDF
@@ -37,6 +37,7 @@ Im Code stehen keine persönlichen Daten. Auf claude.ai speichert die Akte in de
 |---|---|
 | `app/index.html`, `app/css/akte.css` | Seite und Gestaltung |
 | `app/js/app.js` | Bereiche, Formulare, Punkte, Logbuch |
+| `app/js/csv.js` | Liest Tankausgaben aus CSV-Dateien, erkennt Trennzeichen, Spalten, Zahlen und Datum |
 | `app/js/seiten.js`, `app/js/diagramm.js` | Tankbuch, Kosten, Wunschzettel, Fehlerspeicher, Termine und ihre Diagramme |
 | `app/js/rechnen.js` | Verbrauch, Summen, Fristen, Fehlercodes, Suchlinks (ohne Oberfläche, mit Tests) |
 | `app/js/mappe.js` | Mängelliste als Text und PDF |
@@ -92,6 +93,7 @@ python3 ton/schleifen.py ordner_mit_wav app/ton
 ```sh
 node test/motor.test.mjs
 node test/rechnen.test.mjs
+node test/csv.test.mjs
 python3 test/seite.test.py      # braucht playwright und Chrome
 ```
 
