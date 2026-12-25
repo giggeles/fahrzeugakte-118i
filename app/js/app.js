@@ -194,7 +194,7 @@ async function start(alt) {
     for (const k of SAMMLUNGEN) db.sammlung(k, l => { clearTimeout(warte); $('meldung').textContent = ''; S[k] = l; zeichne(); }, weg);
     db.dokument('car/main', d => { S.car = d; zeichne(); }, weg);
     if (db.art === 'browser') speichern = herunterladen; else window.claude.use('downloads').then(d => { if (d) speichern = (filename, data) => d.save({ filename, data }); }).catch(() => 0);
-    if (db.art === 'browser') { $('ort').textContent = 'Diese Akte liegt nur in diesem Browser. Mit „Daten sichern“ nimmst du sie auf ein anderes Gerät mit.'; if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => 0); }
+    if (db.art === 'browser') { $('ort').textContent = 'Diese Akte liegt nur in diesem Browser. Mit „Daten sichern“ nimmst du sie auf ein anderes Gerät mit.'; navigator.storage?.persist?.().catch(() => 0); if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => 0); }
     if (alt?.art) { const t = setInterval(() => { if (S.car && SAMMLUNGEN.every(k => S[k])) { clearInterval(t); oeffneForm(alt.art, alt.id, { ...alt.v, roh: true }); } }, 200); }
   } catch (e) { console.warn(e); weg(); }
 }

@@ -16,7 +16,7 @@ Reine Webseite ohne Build-Schritt. Weil sie Module und das Modell nachlädt, bra
 python3 -m http.server -d app 8000
 ```
 
-Dann `http://localhost:8000` öffnen. Über https lässt sie sich am Handy zum Startbildschirm hinzufügen und läuft auch ohne Netz.
+Dann `http://localhost:8000` öffnen. Als Seite im Netz läuft sie über GitHub Pages (Einstellung: Branch `main`, Ordner `/`), dort unter `app/`. Über https lässt sie sich am Handy zum Startbildschirm hinzufügen und läuft auch ohne Netz.
 
 ## Wo die Daten liegen
 
