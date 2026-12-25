@@ -19,6 +19,8 @@ class S(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         if s.path.endswith('.glb.json'):  # Fassung fuer das Artefakt
             b=json.dumps({'glb':base64.b64encode(open(APP+'/modell/118i.glb','rb').read()).decode()}).encode();s.send_response(200);s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b)
+        elif s.path.endswith('.wav.json'):
+            b=json.dumps({'wav':base64.b64encode(open(APP+'/ton/motor.wav','rb').read()).decode()}).encode();s.send_response(200);s.send_header('Content-Length',str(len(b)));s.end_headers();s.wfile.write(b)
         else:super().do_GET()
     def log_message(s,*a):pass
 sv=http.server.ThreadingHTTPServer(('127.0.0.1',0),S);threading.Thread(target=sv.serve_forever,daemon=True).start();URL=f'http://127.0.0.1:{sv.server_address[1]}/index.html'
@@ -77,6 +79,7 @@ def lauf(fall):
             g.wait_for_function("/noch mal starten|läuft/i.test(document.querySelector('#funk').textContent)",timeout=25000);t=g.inner_text('#funk');pruefe(('neulich' in t),'Erster Start scheitert: '+t)
             if 'neulich' in t:g.click('#zuendung');g.wait_for_function("/läuft/i.test(document.querySelector('#funk').textContent)",timeout=25000)
             r=g.locator('#gas').bounding_box();g.mouse.move(r['x']+r['width']/2,r['y']+12);g.mouse.down();g.wait_for_function("+document.querySelector('#tacho .wert').textContent>45",timeout=40000);bild('fahren');pruefe(True,'Fährt: '+str(zustand()));g.mouse.up()
+            pruefe(g.evaluate("performance.getEntriesByType('resource').some(r=>/ton.motor.wav/.test(r.name)&&r.responseStatus===200)&&!/nicht laden/.test(document.querySelector('#funk').textContent)"),'Motorton geladen')
             r=g.locator('#bremse').bounding_box();g.mouse.move(r['x']+r['width']/2,r['y']+8);g.mouse.down();g.wait_for_function("+document.querySelector('#tacho .wert').textContent<2",timeout=40000);g.mouse.up();pruefe(True,'Bremst bis zum Stand')
             g.click('#schaltHand');pruefe(g.is_visible('#hoch'),'Handschaltung zeigt Tasten');g.click('#kamera');pruefe(g.inner_text('#kamera')=='Seite','Kamera wechselt');g.click('#ton');pruefe(g.inner_text('#ton')=='Ton aus','Ton aus')
         except Exception as e:pruefe(False,'Fahren: '+str(e)[:200]+str(zustand()))

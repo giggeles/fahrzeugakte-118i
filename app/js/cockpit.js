@@ -1,6 +1,6 @@
 // Fahrmodus: Rundinstrumente, Pedale, Schaltung, Tastatur und Ton.
 import { Motor } from './motor.js';
-import { Klang } from './klang.js';
+import { Klang, ladeTon } from './klang.js';
 import { FAHRBLICKE } from './halle.js';
 
 const $ = id => document.getElementById(id), klemm = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -58,14 +58,14 @@ export class Cockpit {
 
   start() {
     this.aktiv = true; $('cockpit').hidden = false; document.body.classList.add('faehrt'); this.m.reset(); this.kam = 0; $('kamera').textContent = FAHRBLICKE[0].name;
-    this.halle.modus(true); this.anzeige(true); this.funk(this.m.versuche ? '' : matchMedia('(pointer:fine)').matches ? 'Motor starten, dann mit Pfeil hoch oder W Gas geben. Q und E schalten.' : 'Motor starten, dann Gas gedrückt halten. Weiter oben am Pedal heißt mehr Gas.', 7000); $('zuendung').focus({ preventScroll: true });
+    ladeTon().catch(e => console.warn(e)); this.halle.modus(true); this.anzeige(true); this.funk(this.m.versuche ? '' : matchMedia('(pointer:fine)').matches ? 'Motor starten, dann mit Pfeil hoch oder W Gas geben. Q und E schalten.' : 'Motor starten, dann Gas gedrückt halten. Weiter oben am Pedal heißt mehr Gas.', 7000); $('zuendung').focus({ preventScroll: true });
   }
   ende() { if (!this.aktiv) return; this.aktiv = false; this.loslassen(); this.m.reset(); this.knopfStand(); $('cockpit').hidden = true; document.body.classList.remove('faehrt'); this.halle.modus(false); if (this.klang) { this.klang.setze(this.m); setTimeout(() => { if (!this.aktiv) this.ac.suspend(); }, 250); } }
 
   // Ton darf erst nach einem Tipp laufen, deshalb entsteht er beim ersten Start
   wecken() {
     if (!this.tonAn) return;
-    try { if (!this.ac) { this.ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (navigator.audioSession) navigator.audioSession.type = 'playback'; this.klang = new Klang(this.ac); } if (this.ac.state !== 'running') this.ac.resume(); }
+    try { if (!this.ac) { this.ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (navigator.audioSession) navigator.audioSession.type = 'playback'; this.klang = new Klang(this.ac); this.klang.fertig.catch(e => { console.warn(e); this.klang = this.ac = null; this.funk('Der Motorton ließ sich nicht laden. Beim nächsten Start versuche ich es noch mal.', 5000); }); } if (this.ac.state !== 'running') this.ac.resume(); }
     catch (e) { console.warn('Kein Ton:', e); this.klang = null; }
   }
   tonKnopf() { $('ton').textContent = this.tonAn ? 'Ton an' : 'Ton aus'; $('ton').setAttribute('aria-pressed', this.tonAn); if (this.klang) this.klang.aus.gain.setTargetAtTime(this.tonAn ? 0.9 : 0, this.ac.currentTime, 0.03); }
