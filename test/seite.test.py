@@ -41,10 +41,37 @@ def lauf(fall):
         else:
             pruefe('nur in diesem Browser' in g.inner_text('#ort'),'Hinweis Browser-Speicher')
             g.evaluate("localStorage.setItem('x','1')");g.click('#sichern');g.fill('#siText','kaputt');g.click('#siLesen');pruefe('keine gültige' in g.inner_text('#siFehler'),'Falsche Sicherung abgelehnt');g.fill('#siText',json.dumps(SAAT));g.click('#siLesen');g.wait_for_timeout(500);pruefe(g.inner_text('#tage').isdigit(),'Sicherung einspielen');g.reload();g.wait_for_timeout(1500);pruefe(g.inner_text('#tage').isdigit(),'Daten nach Neuladen da')
-        g.click('#reiter a[href="#logbuch"]');g.click('#neuEintrag2');g.fill('#f-title','Ölwechsel');g.fill('#f-cost','60');g.click('#fOk');g.wait_for_timeout(300);pruefe('Ölwechsel' in g.inner_text('#logbuch'),'Eintrag anlegen: '+g.inner_text('#summe'));g.fill('#suche','kupplung');g.wait_for_timeout(100);pruefe('Ölwechsel' not in g.inner_text('#logbuch'),'Suche');g.fill('#suche','');g.wait_for_timeout(100);bild('logbuch');pruefe(breit(),'kein Querscrollen, Logbuch')
+        # Tanken: zweite volle Tankung ergibt den Verbrauch
+        def tanke(datum,km,l,preis=None,summe=None):
+            g.click('#s-tanken .kopf button');g.fill('#f-date',datum);g.fill('#f-km',km);g.fill('#f-liters',l)
+            if preis:g.fill('#f-price',preis)
+            if summe:g.fill('#f-total',summe)
+        def ok():g.click('#fOk');g.wait_for_timeout(350)
+        g.click('#reiter a[href="#tanken"]');tanke('2027-01-02','129.400','40,5');ok();pruefe('Literpreis' in g.inner_text('#fFehler'),'Tankung ohne Preis abgelehnt');g.fill('#f-price','1,799');ok();pruefe('72,86' in g.inner_text('#tankListe'),'Gesamtpreis ergänzt')
+        tanke('2027-01-20','129.950','41,8',summe='75,20');h=g.inner_text('#fHilfe');pruefe('7,6 l auf 100 km' in h and '550 km' in h,'Rechnet beim Tippen: '+h);bild('tankdialog');ok();pruefe('7,6' in g.inner_text('#tankZahlen'),'Verbrauch: '+g.inner_text('#tankZahlen').replace('\n',' '))
+        for d,k,l,p_ in [('2027-02-05','130.480','42,1','1,769'),('2027-02-24','131.090','44,0','1,819'),('2027-03-12','131.600','39,9','1,789')]:tanke(d,k,l,p_);ok()
+        g.wait_for_timeout(200);bild('tanken');pruefe(g.locator('#tankKurve circle').count()==4,'Verbrauchskurve');g.click('[data-kurve=preis]');pruefe(g.locator('#tankKurve circle').count()==5,'Preiskurve');pruefe(breit(),'kein Querscrollen, Tanken')
+        # Wunschzettel: Link, Suche, Kauf
+        g.click('#reiter a[href="#wuensche"]');g.fill('#linkFeld','https://www.kleinanzeigen.de/s-anzeige/bmw-e87-styling-felgen-17-zoll/2712345678-223-1234?utm_source=x');g.click('#linkForm button');pruefe('BMW E87' in g.input_value('#f-title'),'Titel aus dem Link: '+g.input_value('#f-title'));g.fill('#f-price','1.250');g.select_option('#f-type','Umbau');ok()
+        pruefe('Kleinanzeigen öffnen' in g.inner_text('#wunschListe') and '1.250,00' in g.inner_text('#wunschListe'),'Wunsch mit Laden und Preis');g.click('#wunschListe [data-suche]');pruefe(g.locator('#suchZiele a').count()==4 and 'ebay.de/sch' in g.locator('#suchZiele a').first.get_attribute('href'),'Suche bei Shops');bild('wuensche');pruefe(breit(),'kein Querscrollen, Wünsche')
+        g.click('#wunschListe [data-gekauft]');pruefe(g.input_value('#f-type')=='Umbau' and g.input_value('#f-cost')=='1250','Kauf vorausgefüllt');ok();pruefe(g.locator('#wunschListe li').count()==0 and g.locator('#wunschFertig li').count()==1,'Wunsch ist gekauft')
+        # Kosten bündeln Logbuch und Sprit
+        g.click('#reiter a[href="#kosten"]');k=g.inner_text('#kostenGruppen');pruefe('Umbau' in k and 'Sprit' in k,'Kostengruppen: '+k.replace('\n',' '));bild('kosten');g.click('[data-gruppe=Umbau]');pruefe(g.locator('#kostenListe li').count()==1,'Gruppe filtert');pruefe(breit(),'kein Querscrollen, Kosten')
+        # Termine
+        g.click('#reiter a[href="#punkte"]');g.click('#unter-reiter a[href="#termine"]');g.locator('#terminVorschlag button',has_text='Ölwechsel').click();g.fill('#f-due','2026-01-10');ok();pruefe('überfällig' in g.inner_text('#terminListe'),'Termin überfällig');bild('termine')
+        g.click('#terminListe [data-erledigt]');g.fill('#f-km','131.700');g.fill('#f-cost','89,90');ok();t=g.inner_text('#terminListe');pruefe('überfällig' not in t and 'alle 12 Monate' in t,'Nächster Termin berechnet: '+t.replace('\n',' '));pruefe(breit(),'kein Querscrollen, Termine')
+        # Fehlerspeicher
+        g.click('#unter-reiter a[href="#fehler"]');vor=g.locator('#fehlerListe li').count();g.click('#s-fehler .kopf button');g.fill('#f-date','2027-03-20');g.fill('#f-text','2AF4 Stickoxidsensor elektrisch\n30E9 Lambdasonde vor Kat');pruefe('2AF4, 30E9' in g.inner_text('#fHilfe'),'Codes erkannt');ok();t=g.inner_text('#fehlerListe');pruefe('30E9' in t and (vor==0 or ('Neu' in t and 'Weg' in t and 'Weiter da' in t)),'Fehlerverlauf');bild('fehler');pruefe(breit(),'kein Querscrollen, Fehler')
+        # Mängelliste
+        g.click('#reiter a[href="#auto"]');g.click('#mappe');t=g.inner_text('#mappeText');pruefe('Offene Mängel' in t and '30E9' in t and 'Einschätzung' not in t,'Mängelliste');bild('mappe')
+        if not mock:
+            with g.expect_download() as dl:g.click('#mappePdf')
+            dl.value.save_as(f'{AUS}/mappe.pdf');pruefe(open(f'{AUS}/mappe.pdf','rb').read(5)==b'%PDF-','PDF gespeichert')
+        g.click('#mappeZu');g.evaluate('scrollTo(0,0)');g.wait_for_timeout(300);bild('auto2')
+        g.click('#reiter a[href="#punkte"]');g.click('#unter-reiter a[href="#logbuch"]');g.click('#neuEintrag2');g.fill('#f-title','Ölwechsel');g.fill('#f-cost','60');g.click('#fOk');g.wait_for_timeout(300);pruefe('Ölwechsel' in g.inner_text('#logbuch'),'Eintrag anlegen: '+g.inner_text('#summe'));g.fill('#suche','kupplung');g.wait_for_timeout(100);pruefe('Ölwechsel' not in g.inner_text('#logbuch'),'Suche');g.fill('#suche','');g.wait_for_timeout(100);bild('logbuch');pruefe(breit(),'kein Querscrollen, Logbuch')
         # Fahren
         zustand=lambda:g.evaluate("[document.querySelector('#gang').textContent,...[...document.querySelectorAll('#uhren .wert')].map(x=>+x.textContent)]")
-        g.click('#reiter a[href="#fahren"]');g.wait_for_timeout(1500);bild('fahren0');mucken=name!='desktop'
+        g.click('#reiter a[href="#auto"]');g.click('#zumFahren');g.wait_for_timeout(1500);bild('fahren0');mucken=name!='desktop'
         g.click('#zuendung')
         try:
             g.wait_for_function("/noch mal starten|läuft/i.test(document.querySelector('#funk').textContent)",timeout=25000);t=g.inner_text('#funk');pruefe(('neulich' in t),'Erster Start scheitert: '+t)

@@ -18,7 +18,7 @@ h1 { font-size: clamp(32px, 4vw, 44px); line-height: 1.05; font-weight: 700; fon
 h2 { font-size: 20px; line-height: 1.2; font-weight: 650; font-stretch: 114%; margin: 44px 0 14px }
 h3 { font-size: 17px; line-height: 1.3; font-weight: 620 }
 a { color: var(--akzent) }
-.leise { color: var(--leise); font-size: 14px } .fehler { color: var(--warn); font-weight: 600 } .fehler:empty { display: none }
+.leise { color: var(--leise); font-size: 14px } #herkunft { margin-top: 40px } #herkunft a { color: inherit } .fehler { color: var(--warn); font-weight: 600 } .fehler:empty { display: none }
 
 button, .knopf, select, input, textarea { font: 600 16px/1.2 Archivo, Arial, sans-serif; color: inherit; border-radius: 3px }
 button, .knopf { min-height: 48px; padding: 0 20px; border: 1.5px solid var(--tinte); background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; touch-action: manipulation }
@@ -41,26 +41,27 @@ textarea { padding: 12px 14px; min-height: 130px; line-height: 1.5; resize: vert
 #marken button { position: absolute; left: 0; top: 0; width: 44px; height: 44px; min-height: 0; margin: -22px 0 0 -22px; padding: 0; border: 0; background: none }
 #marken i { width: 26px; height: 26px; border-radius: 50%; background: var(--rot); color: #fff; font: 700 14px/26px Archivo, Arial, sans-serif; text-align: center; box-shadow: 0 0 0 3px var(--grund) }
 #marken .beob i { background: var(--blau) } #marken .an i { scale: 1.25 }
-#zurueck { position: absolute; right: 16px; bottom: 14px }
+#zurueck, #zumFahren { position: absolute; right: 16px; bottom: 14px } body:not([data-seite=auto]) #zumFahren { display: none }
 .klein { min-height: 44px; padding: 0 16px; background: var(--grund) }
 
 /* Reiter: am Handy unten, am Rechner oben über der Akte */
-#reiter { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--leiste); padding: 0 6px env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(4, 1fr); background: var(--grund); border-top: 1px solid var(--linie) }
+#reiter { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--leiste); padding: 0 6px env(safe-area-inset-bottom); display: grid; grid-template-columns: repeat(5, 1fr); background: var(--grund); border-top: 1px solid var(--linie) }
 #reiter a { position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; color: var(--leise); text-decoration: none; font: 600 13px/1 Archivo, Arial, sans-serif }
 #reiter svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round }
 #reiter [aria-current] { color: var(--tinte) }
 #reiter [aria-current]::before { content: ""; position: absolute; top: -1px; width: 48px; height: 5px; background: var(--streifen); transform: skewX(-15deg) }
 
 main { padding: 26px 20px calc(var(--leiste) + 40px); max-width: 720px; margin: 0 auto }
-section { display: none } [data-seite=auto] #s-auto, [data-seite=fahren] #s-auto, [data-seite=punkte] #s-punkte, [data-seite=logbuch] #s-logbuch { display: block }
+section { display: none } [data-seite=auto] #s-auto, [data-seite=fahren] #s-auto, [data-seite=tanken] #s-tanken, [data-seite=kosten] #s-kosten, [data-seite=wuensche] #s-wuensche, [data-seite=punkte] #s-punkte, [data-seite=logbuch] #s-logbuch, [data-seite=fehler] #s-fehler, [data-seite=termine] #s-termine { display: block }
 
 #s-auto h1 { font-size: clamp(56px, 8vw, 84px); font-weight: 800; letter-spacing: -.045em; line-height: .9 }
 #unter { margin-top: 10px; color: var(--leise); font-size: 17px }
-.zahlen { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; margin-top: 30px }
+.zahlen { display: grid; grid-template-columns: 1.15fr 1fr; gap: 26px 20px; margin-top: 30px } .zahlen a { color: inherit; text-decoration: none } .zahlen:empty { display: none } .kopf + .zahlen { margin-top: 0 }
 .zahlen b { display: block; font: 700 clamp(30px, 8vw, 40px)/1 Archivo, Arial, sans-serif; font-stretch: 118%; letter-spacing: -.02em; font-variant-numeric: tabular-nums } .zahlen span { color: var(--leise); font-size: 14px; display: block; margin-top: 6px }
 #frist { display: flex; gap: 4px; margin: 20px 0 4px } #frist i { flex: 1; height: 10px; transform: skewX(-15deg); background: var(--linie) }
 #naechstes { list-style: none; border-top: 1px solid var(--linie) }
 #naechstes a { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 14px 0; border-bottom: 1px solid var(--linie); color: inherit; text-decoration: none } #naechstes span { color: var(--leise); font-size: 15px; line-height: 1.45 }
+#naechstes .faellig h3::before { content: ""; display: inline-block; width: 7px; height: 16px; margin-right: 9px; vertical-align: -2px; background: var(--rot); transform: skewX(-15deg) }
 dl { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr); gap: 10px 22px } dt { color: var(--leise) } dd { font-weight: 550; overflow-wrap: anywhere }
 #s-auto > p { max-width: 62ch } #ort { margin-top: 28px }
 
@@ -78,11 +79,36 @@ dl { display: grid; grid-template-columns: minmax(110px, auto) minmax(0, 1fr); g
 
 /* Logbuch */
 .suche { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px; margin-bottom: 14px }
-#logbuch { list-style: none; border-top: 1px solid var(--linie); margin-top: 14px }
-#logbuch li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 18px; padding: 20px 0; border-bottom: 1px solid var(--linie) }
-#logbuch time { font-weight: 620; font-variant-numeric: tabular-nums; line-height: 1.35 } #logbuch time small { display: block; font-weight: 450; font-size: 14px; color: var(--leise) }
-#logbuch .text { font-size: 15.5px; margin-top: 6px } #logbuch .fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; color: var(--leise); font-size: 14px }
+#logbuch, .liste { list-style: none; border-top: 1px solid var(--linie); margin-top: 14px } .liste:empty { display: none }
+:is(#logbuch, .liste) li { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 18px; padding: 20px 0; border-bottom: 1px solid var(--linie) }
+:is(#logbuch, .liste) time { font-weight: 620; font-variant-numeric: tabular-nums; line-height: 1.35 } :is(#logbuch, .liste) time small { display: block; font-weight: 450; font-size: 14px; color: var(--leise) }
+:is(#logbuch, .liste) .text { font-size: 15.5px; margin-top: 6px } .fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; color: var(--leise); font-size: 14px }
 .link { border: 0; padding: 0; min-height: 44px; color: var(--akzent); text-decoration: underline; text-underline-offset: 3px; font-size: 15px }
+
+.stark { color: var(--tinte); font-weight: 620 }
+
+/* Unterteilung der Akte */
+#unter-reiter { display: none; gap: 4px 22px; overflow-x: auto; margin: -8px -20px 22px; padding: 0 20px; scrollbar-width: none; border-bottom: 1px solid var(--linie) } .akte #unter-reiter { display: flex }
+#unter-reiter a { flex: none; min-height: 48px; display: flex; align-items: center; color: var(--leise); text-decoration: none; font-weight: 600; font-size: 15px; box-shadow: inset 0 0 0 var(--tinte) } #unter-reiter [aria-current] { color: var(--tinte); box-shadow: inset 0 -3px 0 var(--tinte) }
+
+/* Tanken, Kosten, Wünsche, Termine, Fehlerspeicher */
+.umschalter { display: flex; margin: 34px 0 12px } .umschalter button { min-height: 44px; border-color: var(--linie); font-size: 15px } .umschalter button:first-child { border-radius: 3px 0 0 3px } .umschalter button:last-child { border-radius: 0 3px 3px 0; border-left: 0 } .umschalter [aria-pressed=true] { background: var(--tinte); border-color: var(--tinte); color: var(--grund) }
+.dia { margin: 0 } .dia figcaption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-height: 28px; margin-bottom: 6px } .dia figcaption b { font-weight: 650; font-variant-numeric: tabular-nums } .dia figcaption span { color: var(--leise); font-size: 14px }
+.dia svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y } .dia text { fill: var(--leise); font: 500 13px Archivo, Arial, sans-serif; font-variant-numeric: tabular-nums } .dia line { stroke: var(--linie) }
+.dia polyline { fill: none; stroke: var(--akzent); stroke-width: 2; stroke-linejoin: round } .dia circle { fill: var(--akzent); stroke: var(--grund); stroke-width: 2 } .dia circle.an { fill: var(--rot); r: 6.5px } .dia path { fill: var(--akzent) } .dia path.an { fill: var(--rot) }
+.leerseite { margin: 26px 0; padding: 20px; background: var(--feld); border-radius: 3px } .leerseite p { max-width: 48ch }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px } .chips button, .chips .knopf { min-height: 44px; padding: 0 14px; font-size: 15px; border-color: var(--linie); background: var(--feld) }
+#kostenGruppen { list-style: none; margin-top: 30px } #kostenGruppen button { width: 100%; border: 0; border-radius: 0; padding: 10px 0 14px; min-height: 62px; display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; text-align: left; font-weight: 550 } #kostenGruppen b { font-variant-numeric: tabular-nums } #kostenGruppen i { grid-column: 1 / -1; justify-self: start; height: 10px; min-width: 4px; background: var(--akzent); transform: skewX(-15deg) } #kostenGruppen [aria-pressed=true] i { background: var(--rot) } #kostenGruppen [aria-pressed=true] span::after { content: " (nur diese zeigen)"; color: var(--leise); font-weight: 450 }
+.zeile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px } .zeile .fuss { grid-column: 1 / -1 } .zeile b { font-variant-numeric: tabular-nums }
+.eins { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; margin-bottom: 10px } #suchZiele { margin: 6px 0 14px } #wunschSumme { margin-top: 20px }
+.wuensche { list-style: none; margin-top: 12px } .wuensche:not(:empty) { border-top: 1px solid var(--linie) } .wuensche li { padding: 18px 0; border-bottom: 1px solid var(--linie) } .wuensche .zu h3 { color: var(--leise) }
+.wkopf { display: flex; justify-content: space-between; gap: 16px } .wkopf b { white-space: nowrap; font-variant-numeric: tabular-nums } .wtaten { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 12px } .wtaten .klein { font-size: 15px; padding: 0 14px; border-color: var(--linie) }
+.wuensche .fuss { margin-top: 4px } .wuensche .text { font-size: 15.5px; margin-top: 6px }
+#terminListe, #fehlerListe { list-style: none; border-top: 1px solid var(--linie) } #terminListe:empty, #fehlerListe:empty { border: 0 }
+#terminListe li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 20px; padding: 14px 0 14px 28px; border-bottom: 1px solid var(--linie); position: relative } #terminListe li::before { content: ""; position: absolute; left: 0; top: 18px; width: 10px; height: 34px; transform: skewX(-15deg); background: var(--linie) } #terminListe .zuspaet::before { background: var(--rot) } #terminListe .bald::before { background: var(--hell) } #terminListe .gut::before { background: var(--blau) }
+#terminListe .zuspaet p { color: var(--warn); font-weight: 600 } #terminListe small { display: block; color: var(--leise); font-size: 14px } #terminListe .wtaten { margin: 0 }
+#fehlerListe { margin-top: 16px } #fehlerListe li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--linie); align-items: baseline } #fehlerListe li > b { font-variant-numeric: tabular-nums; font-stretch: 110% } #fehlerListe small { display: block; color: var(--leise); font-size: 14px } #fehlerListe em { font-style: normal; font-size: 14px; font-weight: 600 } #fehlerListe :is(.neu, .wieder-da) em { color: var(--warn) } #fehlerListe .weg :is(b, span, em) { color: var(--leise) }
+#fHilfe { min-height: 22px; margin-top: 12px } #mappeText { white-space: pre-wrap; overflow-wrap: anywhere; font: 450 14.5px/1.5 Archivo, Arial, sans-serif; background: var(--feld); padding: 16px; max-height: 46dvh; overflow: auto; margin: 14px 0 0; border-radius: 3px }
 
 /* Dialoge */
 dialog { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 4px; padding: 26px 24px; background: var(--grund); color: var(--tinte); box-shadow: 0 24px 80px #0007 }
@@ -92,7 +118,7 @@ dialog::backdrop { background: #000a } dialog h2 { margin-top: 0; font-size: 24p
 #hinweis { position: fixed; z-index: 9; left: 50%; translate: -50%; bottom: calc(var(--leiste) + 14px); display: flex; align-items: center; gap: 14px; padding: 6px 8px 6px 18px; background: var(--tinte); color: var(--grund); border-radius: 3px; width: max-content; max-width: calc(100vw - 24px) } #hinweis[hidden] { display: none } #hinweis button { border: 0; text-decoration: underline; padding: 0 12px }
 
 /* Fahrmodus: immer dunkel, Bild über den ganzen Schirm */
-body.faehrt { overflow: hidden; background: #000 } .faehrt #buehne { position: fixed; inset: 0; height: 100dvh; z-index: 10; background: #000 } .faehrt :is(#reiter, main, #marken, #zurueck) { visibility: hidden }
+body.faehrt { overflow: hidden; background: #000 } .faehrt #buehne { position: fixed; inset: 0; height: 100dvh; z-index: 10; background: #000 } .faehrt :is(#reiter, main, #marken, #zurueck, #zumFahren) { visibility: hidden }
 #cockpit { position: fixed; inset: 0; z-index: 11; color: #f4f5f6; pointer-events: none; display: flex; flex-direction: column; padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; color-scheme: dark }
 #cockpit[hidden] { display: none } #cockpit button { pointer-events: auto; border-color: #ffffff59 }
 .glas { background: #0009; min-height: 44px; padding: 0 16px; font-size: 15px }
@@ -117,14 +143,15 @@ body.faehrt { overflow: hidden; background: #000 } .faehrt #buehne { position: f
 #wippe { display: grid; gap: 8px } #wippe[hidden] { display: none } #wippe button { width: 60px; height: 60px; padding: 0; font-size: 28px; background: #0009 } #wippe #hoch { order: -1 }
 
 @media (max-width: 999px) {
-  [data-seite=logbuch] #buehne { display: none }
+  :is([data-seite=logbuch], [data-seite=tanken], [data-seite=kosten], [data-seite=wuensche], [data-seite=fehler], [data-seite=termine]) #buehne { display: none }
   [data-seite=punkte] #buehne { height: 40svh }
 }
 @media (min-width: 1000px) {
   :root { --leiste: 0px }
   body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(430px, 38vw, 600px); grid-template-rows: auto 1fr }
   #buehne { height: 100vh; grid-row: 1 / 3; grid-column: 1 }
-  #reiter { position: sticky; top: 0; bottom: auto; height: 72px; padding: 0 40px 0 24px; border: 0; background: var(--grund); grid-template-columns: repeat(4, auto); justify-content: start; gap: 30px }
+  #reiter { position: sticky; top: 0; bottom: auto; height: 72px; padding: 0 40px 0 24px; border: 0; background: var(--grund); grid-template-columns: repeat(5, auto); justify-content: start; gap: 26px }
+  #unter-reiter { margin: -14px 0 24px; padding: 0 } #zumFahren { bottom: 28px; right: 28px }
   #reiter a { font-size: 16px } #reiter svg { display: none } #reiter [aria-current]::before { top: auto; bottom: 14px; width: 44px }
   main { padding: 34px 40px 80px 24px; max-width: none; margin: 0; width: 100% }
   body.faehrt { display: block } #zurueck { bottom: 28px; right: 28px }
@@ -134,7 +161,7 @@ body.faehrt { overflow: hidden; background: #000 } .faehrt #buehne { position: f
   #links { justify-content: space-between } #zuendung { width: 84px; height: 84px } #wippe { display: flex } #wippe #hoch { order: 1 }
   #pedale { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } #wippe { grid-column: 1 / -1 } #wippe button { flex: 1; height: 52px } #bremse, #gas { width: 100%; height: clamp(112px, 17svh, 160px) } .pedal { background-size: 78% 66%, auto !important }
 }
-@media (max-width: 420px) { #marken i { width: 22px; height: 22px; font-size: 13px; line-height: 22px; box-shadow: 0 0 0 2px var(--grund) } .glas { padding: 0 12px; font-size: 14px } #oben { gap: 6px } #oben .rechts { gap: 6px } #logbuch li { grid-template-columns: minmax(0, 1fr) } #logbuch time small { display: inline; margin-left: 10px } }
+@media (max-width: 420px) { #marken i { width: 22px; height: 22px; font-size: 13px; line-height: 22px; box-shadow: 0 0 0 2px var(--grund) } .glas { padding: 0 12px; font-size: 14px } #oben { gap: 6px } #oben .rechts { gap: 6px } :is(#logbuch, .liste) li { grid-template-columns: minmax(0, 1fr) } :is(#logbuch, .liste) time small { display: inline; margin-left: 10px } }
 @media (max-height: 520px) and (orientation: landscape) {
   #pult { gap: 10px } #uhren svg { width: clamp(120px, 19vw, 170px) } #zuendung { width: 74px; height: 74px; font-size: 12px } #links { flex-direction: column; gap: 12px; align-items: flex-start } #gas { height: 120px; width: 70px } #bremse { width: 84px; height: 84px } #wippe button { width: 50px; height: 50px } #funk { margin-top: 4px } #gang { font-size: 42px }
 }

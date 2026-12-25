@@ -75,7 +75,7 @@ function lackieren(m, { f0 = 0.04, rau = 0.02, farbe = '#fff', huelle = true, gl
 
 const phys = (o, l) => lackieren(new T.MeshPhysicalMaterial(o), l), std = (o, l) => lackieren(new T.MeshStandardMaterial(o), l);
 const REZEPT = {
-  lack: ao => phys({ color: '#05070b', metalness: 0.4, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9 }, { f0: 0.045, rau: 0.012, ao }),
+  lack: ao => phys({ color: '#05070b', metalness: 0.4, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 0.9 }, { f0: 0.045, rau: 0.045, ao }),
   dachglas: ao => std({ color: '#020304', roughness: 0.06 }, { f0: 0.05, rau: 0.01, ao }),
   fuge: ao => std({ color: '#000', roughness: 1, envMapIntensity: 0.1 }, { glanz: 0, ao }),
   zierleiste: ao => std({ color: '#040405', roughness: 0.3 }, { f0: 0.04, rau: 0.09, ao }),
@@ -83,33 +83,29 @@ const REZEPT = {
   schwarz: ao => std({ color: '#060607', roughness: 0.45 }, { f0: 0.04, rau: 0.2, ao }),
   gitter: ao => std({ color: '#010101', roughness: 1, envMapIntensity: 0.15 }, { glanz: 0, ao }),
   lamelle: ao => std({ color: '#0b0c0d', roughness: 0.35 }, { f0: 0.05, rau: 0.15, ao }),
-  griffmulde: ao => std({ color: '#040506', roughness: 0.4 }, { glanz: 0.3, ao }),
   chrom: ao => std({ color: '#d9dde2', metalness: 1, roughness: 0.12 }, { f0: 0.7, rau: 0.03, ao }),
   silber: ao => std({ color: '#a9adb3', metalness: 1, roughness: 0.32 }, { f0: 0.5, rau: 0.12, ao }),
-  felge: ao => std({ color: '#b9bdc4', metalness: 0.75, roughness: 0.36, envMapIntensity: 1.5 }, { f0: 0.3, rau: 0.2, ao }),
+  felge: ao => std({ color: '#aeb2b9', metalness: 0.7, roughness: 0.42, envMapIntensity: 1.3 }, { f0: 0.2, rau: 0.3, ao }),
   reifen: ao => std({ color: '#0d0d0e', roughness: 0.85 }, { f0: 0.02, rau: 0.5, ao }),
   scheibe: ao => std({ color: '#7e8186', metalness: 1, roughness: 0.35 }, { f0: 0.4, rau: 0.2, ao }),
   sattel: ao => std({ color: '#3b3d40', metalness: 0.6, roughness: 0.5 }, { glanz: 0.4, ao }),
   radhaus: ao => std({ color: '#040404', roughness: 1, envMapIntensity: 0.3 }, { glanz: 0, ao }),
   frontglas: () => std({ color: '#0a100f', roughness: 0.03, transparent: true, opacity: 0.32, depthWrite: false }, { f0: 0.05, rau: 0.006 }),
-  seitenglas: () => std({ color: '#020303', roughness: 0.03, transparent: true, opacity: 0.8, depthWrite: false }, { f0: 0.055, rau: 0.006 }),
+  seitenglas: () => std({ color: '#0a0f0e', roughness: 0.03, transparent: true, opacity: 0.38, depthWrite: false }, { f0: 0.055, rau: 0.006 }),
+  toenung: () => std({ color: '#020303', roughness: 0.03, transparent: true, opacity: 0.86, depthWrite: false }, { f0: 0.055, rau: 0.006 }),
   heckglas: () => std({ color: '#020303', roughness: 0.03, transparent: true, opacity: 0.86, depthWrite: false }, { f0: 0.055, rau: 0.006 }),
   scheinwerferglas: () => std({ color: '#dfe6ea', roughness: 0.02, transparent: true, opacity: 0.07, depthWrite: false }, { f0: 0.05, rau: 0.006 }),
-  rueckglas: () => std({ color: '#8d0009', roughness: 0.08, transparent: true, opacity: 0.84, emissive: '#ff0a12', emissiveIntensity: 0.02 }, { f0: 0.05, rau: 0.01 }),
-  klarglas: () => std({ color: '#d5d8da', roughness: 0.1, transparent: true, opacity: 0.55 }, { f0: 0.05, rau: 0.02 }),
   gehaeuse: ao => std({ color: '#17191c', metalness: 0.4, roughness: 0.35 }, { f0: 0.08, rau: 0.15, ao }),
   linse: ao => std({ color: '#c8d2d8', metalness: 0.2, roughness: 0.05, emissive: '#fff2dc', emissiveIntensity: 0 }, { f0: 0.12, rau: 0.02, ao }),
   angel: ao => std({ color: '#f1efe8', roughness: 0.3, emissive: '#ffd9a0', emissiveIntensity: 0 }, { f0: 0.05, rau: 0.1, ao }),
   blinker: ao => std({ color: '#d98a3a', roughness: 0.2 }, { f0: 0.05, rau: 0.05, ao }),
-  rueckgrund: ao => std({ color: '#5a0a0c', roughness: 0.4 }, { glanz: 0.4, ao }),
-  ruecklicht: ao => std({ color: '#c4161c', roughness: 0.4, emissive: '#ff1a1a', emissiveIntensity: 0 }, { glanz: 0.3, ao }),
   bremslicht: ao => std({ color: '#a01015', roughness: 0.4, emissive: '#ff1414', emissiveIntensity: 0 }, { glanz: 0.3, ao }),
+  reflektor: ao => std({ color: '#c3c9cf', metalness: 0.9, roughness: 0.16 }, { f0: 0.4, rau: 0.06, ao }),
+  seitenlicht: ao => std({ color: '#fff', roughness: 0.2 }, { f0: 0.05, rau: 0.05, ao }),
+  rueckleuchte: ao => std({ color: '#fff', roughness: 0.12, emissive: '#ff1a10', emissiveIntensity: 0 }, { f0: 0.05, rau: 0.01, ao }),
+  interieur: ao => std({ color: '#7b7d82', roughness: 0.75 }, { glanz: 0.15, rau: 0.4, ao }),
+  verkleidung: ao => std({ color: '#6a6b70', roughness: 0.8 }, { glanz: 0.12, rau: 0.4, ao }),
   spiegelglas: ao => std({ color: '#aab4bb', metalness: 1, roughness: 0.03 }, { f0: 0.6, rau: 0.01, ao }),
-  innen: ao => std({ color: '#141517', roughness: 0.8 }, { glanz: 0.15, rau: 0.4, ao }),
-  sitz: ao => std({ color: '#1a1b1e', roughness: 0.75 }, { glanz: 0.15, rau: 0.4, ao }),
-  leder: ao => std({ color: '#0c0c0d', roughness: 0.5 }, { glanz: 0.4, rau: 0.25, ao }),
-  holz: ao => std({ color: '#5a2c12', roughness: 0.25 }, { f0: 0.05, rau: 0.06, ao }),
-  bildschirm: ao => std({ color: '#0a0b0d', roughness: 0.2, emissive: '#223a55', emissiveIntensity: 0.5 }, { ao }),
   weiss: ao => std({ color: '#f2f4f5', roughness: 0.3 }, { f0: 0.05, rau: 0.05, ao }),
   blau: ao => std({ color: '#1666b0', roughness: 0.3 }, { f0: 0.05, rau: 0.05, ao }),
   kennzeichen: ao => std({ color: '#fff', roughness: 0.55 }, { f0: 0.03, rau: 0.2, ao }),
@@ -236,7 +232,7 @@ export class Halle {
   }
 
   async laden(fortschritt) {
-    const { wurzel, knoten } = await ladeModell('modell/118i.glb', (name, node, ao) => this.material(name, node, ao), fortschritt);
+    const { wurzel, knoten } = await ladeModell('modell/118i.glb', (...a) => this.material(...a), fortschritt);
     this.knoten = knoten;
     for (const k of Object.values(knoten)) (k.name.startsWith('rad_') || k.name.startsWith('sattel_') ? this.auto : this.karosse).add(k);
     for (const n of TEILE) knoten[n].visible = false;
@@ -246,20 +242,20 @@ export class Halle {
     const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), v = g.createRadialGradient(128, 128, 20, 128, 128, 127);
     for (const [p, a] of [[0, 0.5], [0.25, 0.62], [0.7, 0.5], [0.93, 0.62], [1, 0]]) v.addColorStop(p, `rgba(150,154,160,${a})`); g.fillStyle = v; g.fillRect(0, 0, 256, 256);
     this.wisch = new T.MeshBasicMaterial({ map: new T.CanvasTexture(c), transparent: true, opacity: 0, depthWrite: false });
-    for (const r of this.raeder) { const m = new T.Mesh(new T.CircleGeometry(0.212, 48), this.wisch); const aussen = -1; m.position.z = aussen * 0.099; m.rotation.y = Math.PI; m.name = 'wisch'; r.add(m); }
+    for (const r of this.raeder) { const m = new T.Mesh(new T.CircleGeometry(0.238, 48), this.wisch); const aussen = -1; m.position.z = aussen * 0.131; m.rotation.y = Math.PI; m.name = 'wisch'; r.add(m); }
     // Lichthöfe
     const h = document.createElement('canvas'); h.width = h.height = 128; const hg = h.getContext('2d'), hv = hg.createRadialGradient(64, 64, 0, 64, 64, 64); hv.addColorStop(0, 'rgba(255,255,255,1)'); hv.addColorStop(0.12, 'rgba(255,255,255,.5)'); hv.addColorStop(0.4, 'rgba(255,255,255,.1)'); hv.addColorStop(1, 'rgba(255,255,255,0)'); hg.fillStyle = hv; hg.fillRect(0, 0, 128, 128);
     const ht = new T.CanvasTexture(h), hof = (farbe, gr, orte) => orte.map(o => { const s = new T.Sprite(new T.SpriteMaterial({ map: ht, color: farbe, blending: T.AdditiveBlending, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); s.scale.setScalar(gr); s.position.set(...o); s.renderOrder = 4; this.karosse.add(s); return s; });
-    this.hoefe = { vorn: hof('#ffe9c4', 0.85, [[1.93, 0.716, 0.59], [1.93, 0.716, -0.59], [1.98, 0.697, 0.474], [1.98, 0.697, -0.474]]), hinten: hof('#ff2018', 0.8, [[-2.02, 0.9, 0.68], [-2.02, 0.9, -0.68], [-1.85, 1.275, 0]]) };
+    this.hoefe = { vorn: hof('#ffe9c4', 0.85, [[1.9, 0.672, 0.571], [1.9, 0.672, -0.571], [1.95, 0.672, 0.443], [1.95, 0.672, -0.443]]), hinten: hof('#ff2018', 0.8, [[-1.98, 0.88, 0.66], [-1.98, 0.88, -0.66], [-1.8, 1.313, 0]]) };
     this.szene.environment = this.umgebungen[this.dunkel ? 'dunkel' : 'hell']; this.licht(false, 0); this.neu();
   }
 
-  material(name, node, ao) {
+  material(name, node, ao, foto) {
     if (TEILE.includes(node)) {
       const [c, me, ro] = TECHNIK[name]; const m = std({ color: c, metalness: me, roughness: ro }, { huelle: false, f0: 0.08 + me * 0.3, rau: 0.25, ao });
       (this.technik ??= {})[node] ??= []; this.technik[node].push([m, new T.Color(c), name]); return m;
     }
-    const k = name + ao; if (!this.mats.has(k)) { const m = (REZEPT[name] ?? REZEPT.schwarz)(ao); m.name = name; m.userData.klar = m.transparent; this.mats.set(k, m); }
+    const k = name + ao; if (!this.mats.has(k)) { const m = (REZEPT[name] ?? REZEPT.schwarz)(ao); m.name = name; if (foto) { m.map = foto; if (name === 'rueckleuchte') m.emissiveMap = foto; } m.userData.klar = m.transparent; this.mats.set(k, m); }
     return this.mats.get(k);
   }
   jedes(name, f) { for (const m of this.mats.values()) if (m.name === name) f(m); }
@@ -292,8 +288,8 @@ export class Halle {
   licht(an, bremse = 0) {
     this.lampen = an; u.uScheinwerfer.value = an ? 1 : 0; u.uBrems.value = bremse;
     this.jedes('angel', m => m.emissiveIntensity = an ? 3.4 : 0); this.jedes('linse', m => m.emissiveIntensity = an ? 5 : 0);
-    this.jedes('ruecklicht', m => m.emissiveIntensity = an ? 2.2 : 0); this.jedes('bremslicht', m => m.emissiveIntensity = bremse ? 7 : an ? 0.4 : 0); this.jedes('rueckglas', m => m.emissiveIntensity = bremse ? 0.55 : an ? 0.16 : 0.02);
-    if (this.hoefe) { for (const s of this.hoefe.vorn) s.material.opacity = an ? 0.55 : 0; for (const s of this.hoefe.hinten) s.material.opacity = bremse ? 0.75 : 0; this.hoefe.hinten[2].material.opacity = bremse ? 0.35 : 0; }
+    this.jedes('rueckleuchte', m => m.emissiveIntensity = bremse ? 2.6 : an ? 0.9 : 0); this.jedes('bremslicht', m => m.emissiveIntensity = bremse ? 7 : 0);
+    if (this.hoefe) { for (const s of this.hoefe.vorn) s.material.opacity = an ? 0.55 : 0; for (const s of this.hoefe.hinten) s.material.opacity = bremse ? 0.7 : 0; this.hoefe.hinten[2].material.opacity = bremse ? 0.35 : 0; }
     this.neu();
   }
   /** Durchsicht: Karosserie wird gläsern, das Bauteil leuchtet in M-Rot. */
@@ -365,7 +361,7 @@ export class Halle {
     const x = u.uX.value; if (Math.abs(x - this.xSoll) > 0.001) { u.uX.value = this.ruhig ? this.xSoll : Math.abs(x - this.xSoll) < 0.01 ? this.xSoll : misch(x, this.xSoll, 1 - Math.exp(-dt * 6)); this.durchsicht(u.uX.value); this.neu(); }
     if (this.fahren && m) {
       const s = m.v * dt, w = m.weg; u.uWeg.value = w % 3840; u.uUnschaerfe.value = Math.min(1.3, m.v * 0.011);
-      this.radwinkel += klemm(s / 0.317, -0.27, 0.27); this.wisch.opacity = klemm((m.v - 7) / 12, 0, 0.92);
+      this.radwinkel += klemm(s / 0.3206, -0.27, 0.27); this.wisch.opacity = klemm((m.v - 7) / 12, 0, 0.92);
       const lauf = m.zustand !== 'aus' ? m.rpm : 0, zittern = lauf ? Math.sin(jetzt * 0.001 * Math.PI * 2 * Math.min(lauf / 60, 19)) * (m.zustand === 'laeuft' ? 0.00035 * (1 + 3 * Math.exp(-(lauf - 500) / 260)) : 0.0022) : 0, strasse = m.v > 1 ? (Math.sin(w * 0.9) + Math.sin(w * 2.3 + 1)) * 0.0009 * Math.min(1, m.v / 25) : 0;
       this.karosse.rotation.z = -m.nick + (this.ruhig ? 0 : strasse * 0.6); this.karosse.rotation.x = this.ruhig ? 0 : zittern * 1.6; this.karosse.position.y = this.ruhig ? 0 : strasse * 1.6;
       const f = klemm(m.v / 62, 0, 1); this.kamera.fov = misch(this.kamera.fov, (this.kamera.aspect < 1 ? 38 : 26) + 12 * f, 0.05); this.schub = misch(this.schub ?? 0, m.a, 0.06);
@@ -376,7 +372,7 @@ export class Halle {
     this.kamera.updateProjectionMatrix(); this.stelleKamera(jetzt); this.spiegeln(); this.r.render(this.szene, this.kamera); this.nach?.(); return true;
   }
   durchsicht(x) {
-    const an = x > 0.004; for (const m of this.mats.values()) if (m.userData.huelle) { const t = an || m.userData.klar; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } m.depthWrite = !an && !['frontglas', 'seitenglas', 'heckglas', 'scheinwerferglas'].includes(m.name); }
+    const an = x > 0.004; for (const m of this.mats.values()) if (m.userData.huelle) { const t = an || m.userData.klar; if (m.transparent !== t) { m.transparent = t; m.needsUpdate = true; } m.depthWrite = !an && !['frontglas', 'seitenglas', 'toenung', 'heckglas', 'scheinwerferglas'].includes(m.name); }
     for (const n of TEILE) this.knoten[n].visible = an;
   }
   /** Bildposition eines Punktes am Auto, in Pixeln der Bühne. */

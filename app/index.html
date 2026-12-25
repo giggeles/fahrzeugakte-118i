@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Fahrzeugakte 118i</title>
-<meta name="claude:search" content="Digitale Fahrzeugakte für einen schwarzen BMW 118i mit drehbarem 3D-Modell, offenen Mängeln am durchsichtigen Auto, Logbuch und Gewährleistungsfrist. Im Fahrmodus lässt sich der Motor starten und das Auto mit Pedalen, Gangschaltung, Rundinstrumenten und berechnetem Motorklang durch einen Lichttunnel fahren. Weiß oder schwarz mit den drei M-Streifen.">
+<meta name="claude:search" content="Auto-App für einen schwarzen BMW 118i: drehbares 3D-Modell, Tankbuch mit Verbrauch, gebündelte Kosten, Wunschzettel mit Shop-Links, Fehlerspeicher-Verlauf, Termine, Logbuch und Gewährleistungsfrist. Im Fahrmodus lässt sich der Motor starten und das Auto mit Pedalen, Gangschaltung, Rundinstrumenten und Motorklang durch einen Lichttunnel fahren. Weiß oder schwarz mit den drei M-Streifen.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
@@ -20,18 +20,21 @@
   <canvas id="leinwand" tabindex="0" aria-label="3D-Modell des schwarzen BMW 118i. Mit den Pfeiltasten drehen."></canvas>
   <div id="marken"></div>
   <div id="laden"><p>Modell wird geladen</p><div><i></i><i></i><i></i></div></div>
+  <a id="zumFahren" class="knopf klein" href="#fahren">Motor starten</a>
   <button id="zurueck" class="klein" hidden>Ganzes Auto</button>
 </div>
 
 <nav id="reiter" aria-label="Bereiche">
   <a href="#auto"><svg viewBox="0 0 24 24"><path d="M3 15.5v-2.8l2-1.2 3-4h6.6l3.9 4 2.5 1v3M3 15.5h2.2m4.6 0h5.4m4.6 0H21M5.2 15.5a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 0 0-4.6 0Zm10 0a2.3 2.3 0 1 0 4.6 0 2.3 2.3 0 0 0-4.6 0Z"/></svg>Auto</a>
-  <a href="#fahren"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Zm0-7a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm-8.8-2.6 6.8.4m4 0 6.8-.4M12 14v7"/></svg>Fahren</a>
-  <a href="#punkte"><svg viewBox="0 0 24 24"><path d="M12 3.5 21.5 20h-19L12 3.5Zm0 6v5m0 2.6v.2"/></svg>Punkte</a>
-  <a href="#logbuch"><svg viewBox="0 0 24 24"><path d="M5 3.5h14v17H5zM8.5 8h7m-7 4h7m-7 4h4"/></svg>Logbuch</a>
+  <a href="#tanken"><svg viewBox="0 0 24 24"><path d="M5 20.5v-16h9v16M3.5 20.5h12M7.5 7.5h4v4h-4zM14 12h1.6a1.6 1.6 0 0 1 1.6 1.6v2.9a1.7 1.7 0 0 0 3.4 0V9.2L17.4 6"/></svg>Tanken</a>
+  <a href="#kosten"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18Zm3.4-12.2A4.3 4.3 0 1 0 15.4 15.2M6.8 11h5.7M6.8 13.2h5"/></svg>Kosten</a>
+  <a href="#wuensche"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.3-6 4.3z"/></svg>Wünsche</a>
+  <a href="#punkte" data-gruppe="akte"><svg viewBox="0 0 24 24"><path d="M5 3.5h14v17H5zM8.5 8h7m-7 4h7m-7 4h4"/></svg>Akte</a>
 </nav>
 
 <main>
   <p id="meldung" class="fehler" role="status"></p>
+  <nav id="unter-reiter" aria-label="Akte"><a href="#punkte">Punkte</a><a href="#logbuch">Logbuch</a><a href="#fehler">Fehlerspeicher</a><a href="#termine">Termine</a></nav>
 
   <section id="s-auto">
     <h1>118i</h1>
@@ -39,9 +42,11 @@
     <div class="zahlen">
       <div><b id="km">–</b><span>Kilometer</span></div>
       <div><b id="tage">–</b><span id="tageText">Tage Gewährleistung</span></div>
+      <a href="#tanken"><b id="verbrauch">–</b><span id="verbrauchText">Liter auf 100 km</span></a>
+      <a href="#kosten"><b id="ausgaben">–</b><span id="ausgabenText">Ausgaben</span></a>
     </div>
     <div id="frist" aria-hidden="true"></div>
-    <div class="reihe"><a class="knopf haupt" href="#fahren">Fahren</a><button id="neuEintrag1">Eintrag hinzufügen</button></div>
+    <div class="reihe"><button class="haupt" data-form="fuel">Tanken eintragen</button><button id="neuEintrag1">Eintrag hinzufügen</button></div>
     <h2 id="naechstesT">Als Nächstes</h2>
     <ul id="naechstes"></ul>
     <h2>Fahrzeugdaten</h2>
@@ -49,7 +54,56 @@
     <div class="reihe"><button id="autoAendern">Daten bearbeiten</button><button id="sichern">Daten sichern</button></div>
     <h2>Gewährleistung nutzen</h2>
     <p>Im ersten Jahr nach der Übergabe wird vermutet, dass ein Mangel schon beim Kauf da war (<a href="https://dejure.org/gesetze/BGB/477.html">§ 477 BGB</a>). Der Händler muss zuerst selbst nachbessern dürfen, also vorher nichts auf eigene Rechnung reparieren lassen. Normaler Verschleiß ist ausgenommen, darüber kann es beim NOx-Sensor Streit geben.</p>
+    <div class="reihe"><button id="mappe">Mängelliste für den Händler</button></div>
     <p id="ort" class="leise"></p>
+  </section>
+
+  <section id="s-tanken">
+    <div class="kopf"><h1>Tankbuch</h1><button class="haupt" data-form="fuel">Tanken eintragen</button></div>
+    <div id="tankZahlen" class="zahlen"></div>
+    <div id="tankWahl" class="umschalter" role="group" aria-label="Kurve" hidden><button data-kurve="verbrauch">Verbrauch</button><button data-kurve="preis">Literpreis</button></div>
+    <div id="tankKurve" hidden></div>
+    <div id="tankLeer"></div>
+    <ol id="tankListe" class="liste"></ol>
+  </section>
+
+  <section id="s-kosten">
+    <div class="kopf"><h1>Kosten</h1><button class="haupt" data-form="entries" data-art="Reparatur">Ausgabe eintragen</button></div>
+    <div id="kostenZahlen" class="zahlen"></div>
+    <ul id="kostenGruppen"></ul>
+    <h2 id="kostenMonateT" hidden>Letzte zwölf Monate</h2>
+    <div id="kostenMonate" hidden></div>
+    <div id="kostenLeer"></div>
+    <h2 id="kostenListeT" hidden>Alle Ausgaben</h2>
+    <ol id="kostenListe" class="liste"></ol>
+    <div id="kostenOhne"></div>
+  </section>
+
+  <section id="s-wuensche">
+    <div class="kopf"><h1>Wunschzettel</h1><button class="haupt" data-form="wishes" aria-label="Neuer Wunsch">Neu</button></div>
+    <form id="linkForm" class="eins"><input id="linkFeld" inputmode="url" autocomplete="off" placeholder="Artikel-Link einfügen" aria-label="Artikel-Link einfügen"><button type="submit">Hinzufügen</button></form>
+    <form id="suchForm" class="eins"><input id="suchFeld" type="search" autocomplete="off" placeholder="Teil suchen, z. B. NOx-Sensor" aria-label="Teil suchen"><button type="submit">Suchen</button></form>
+    <div id="suchZiele" hidden></div>
+    <p id="wunschSumme" class="leise"></p>
+    <div id="wunschLeer"></div>
+    <ul id="wunschListe" class="wuensche"></ul>
+    <h2 id="wunschFertigT" hidden>Gekauft</h2>
+    <ul id="wunschFertig" class="wuensche"></ul>
+  </section>
+
+  <section id="s-fehler">
+    <div class="kopf"><h1>Fehlerspeicher</h1><button class="haupt" data-form="entries" data-art="Fehlerspeicher" aria-label="Auslesung einfügen">Neu</button></div>
+    <p id="fehlerText" class="leise"></p>
+    <ul id="fehlerListe"></ul>
+    <h2 id="fehlerAuslesungenT" hidden>Auslesungen</h2>
+    <div id="fehlerAuslesungen" class="chips"></div>
+  </section>
+
+  <section id="s-termine">
+    <div class="kopf"><h1>Termine</h1><button class="haupt" data-form="dates" aria-label="Neuer Termin">Neu</button></div>
+    <ul id="terminListe"></ul>
+    <h2 id="terminVorschlagT">Schnell anlegen</h2>
+    <div id="terminVorschlag" class="chips"></div>
   </section>
 
   <section id="s-punkte">
@@ -62,6 +116,7 @@
     <div class="suche"><input id="suche" type="search" placeholder="Suchen, z. B. 2AF4" aria-label="Logbuch durchsuchen"><select id="art" aria-label="Nach Art filtern"></select></div>
     <p id="summe" class="leise"></p>
     <ol id="logbuch"></ol>
+    <p class="leise" id="herkunft">3D-Modell: <a href="https://sketchfab.com/3d-models/bmw-serie-1-2010-757bc6c49d894ece85a6950c0a7fbb67" target="_blank" rel="noopener">BMW Serie 1 2010</a> von <a href="https://sketchfab.com/Max-5532" target="_blank" rel="noopener">Max</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, zum schwarzen Fünftürer umgebaut.</p>
   </section>
 </main>
 
@@ -93,8 +148,9 @@
   </div>
 </div>
 
-<dialog id="dialog"><form id="formular"><h2 id="fTitel"></h2><div id="fFelder"></div><p class="fehler" id="fFehler" role="alert"></p><div class="reihe"><button class="haupt" type="submit" id="fOk">Speichern</button><button type="button" id="fAb">Abbrechen</button><button type="button" id="fWeg" class="weg">Löschen</button></div></form></dialog>
+<dialog id="dialog"><form id="formular"><h2 id="fTitel"></h2><div id="fFelder"></div><p id="fHilfe" class="leise" role="status"></p><p class="fehler" id="fFehler" role="alert"></p><div class="reihe"><button class="haupt" type="submit" id="fOk">Speichern</button><button type="button" id="fAb">Abbrechen</button><button type="button" id="fWeg" class="weg">Löschen</button></div></form></dialog>
 <dialog id="sicherung"><h2>Daten sichern</h2><p>Dieser Text enthält deine ganze Akte. Kopier ihn weg oder füg eine frühere Sicherung ein.</p><textarea id="siText" spellcheck="false" aria-label="Sicherung als Text"></textarea><p class="fehler" id="siFehler" role="alert"></p><div class="reihe"><button class="haupt" id="siKopie">Kopieren</button><button id="siDatei">Als Datei speichern</button><button id="siLesen">Text einspielen</button><button id="siZu">Schließen</button></div></dialog>
+<dialog id="mappeDialog"><h2>Mängelliste für den Händler</h2><p class="leise">Enthält offene Mängel, Fehlercodes und den Verlauf. Deine eigenen Einschätzungen stehen nicht drin.</p><pre id="mappeText" tabindex="0"></pre><p class="fehler" id="mappeFehler" role="alert"></p><div class="reihe"><button class="haupt" id="mappePdf">Als PDF speichern</button><button id="mappeKopie">Text kopieren</button><button id="mappeZu">Schließen</button></div></dialog>
 <div id="hinweis" role="status" hidden><span id="hText"></span><button id="hZurueck">Rückgängig</button></div>
 <script type="module" src="js/app.js"></script>
 </body>

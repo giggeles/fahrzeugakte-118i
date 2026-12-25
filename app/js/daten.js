@@ -1,5 +1,6 @@
 // Speicher der Akte. Im Artefakt auf claude.ai die Datenbank des Artefakts, sonst der Browser.
-// Aufbau: car/main, issues/*, entries/*
+// Aufbau: car/main und je ein Dokument pro Eintrag in den Sammlungen
+export const SAMMLUNGEN = ['entries', 'issues', 'fuel', 'wishes', 'dates'];
 const SCHLUESSEL = 'fahrzeugakte-118i';
 
 export async function oeffne() {
@@ -40,7 +41,7 @@ export function pruefe(text) {
   const roh = JSON.parse(text), aus = {};
   if (!roh || typeof roh !== 'object' || Array.isArray(roh)) throw new Error('Format');
   for (const [pfad, wert] of Object.entries(roh)) {
-    if (!/^(car\/main|(issues|entries)\/[\w-]{1,80})$/.test(pfad) || !wert || typeof wert !== 'object') continue;
+    if (!/^(car\/main|(issues|entries|fuel|wishes|dates)\/[\w-]{1,80})$/.test(pfad) || !wert || typeof wert !== 'object') continue;
     aus[pfad] = Object.fromEntries(Object.entries(wert).filter(([k, v]) => /^\w{1,30}$/.test(k) && (v === null || ['string', 'number'].includes(typeof v))));
   }
   if (!Object.keys(aus).length) throw new Error('leer');
